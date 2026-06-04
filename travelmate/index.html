@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TravelMate — Matching de co-voyageurs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Palette tokens */
+    :root{
+      --bg-main:#FDFAF6;
+      --accent:#E8521A;
+      --accent-dark:#C64512;
+      --accent-ink:#1A1A1A;
+      --text:#3D3530;
+      --card:#FFFFFF;
+      --card-border:#EDE8E3;
+      --muted:#7A6E68;
+      --dark-surface:#242424;
+      --dark-border:#333333;
+      --gap-vertical:96px;
+      --radius-lg:28px;
+      --radius-md:16px;
+      --ease-hover: cubic-bezier(0.2,0.9,0.2,1);
+    }
+
+    /* Base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg-main);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Layout helpers */
+    .container{width:min(1140px,calc(100% - 40px));margin-inline:auto}
+    section{padding-top:var(--gap-vertical);padding-bottom:var(--gap-vertical)}
+    .flex{display:flex}
+    .center{align-items:center;display:flex}
+    .stack{display:flex;flex-direction:column}
+
+    /* NAV */
+    .nav{position:sticky;top:12px;z-index:40;margin:18px 0}
+    .nav-inner{backdrop-filter:blur(12px);background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.74);border-radius:20px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 30px rgba(26,26,26,0.06)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .compass{width:40px;height:40px;display:inline-flex;background:linear-gradient(135deg,var(--accent),#F6A96F);border-radius:10px;align-items:center;justify-content:center;color:white}
+    .brand h3{font-family:'Playfair Display',serif;margin:0;font-size:18px;color:var(--accent-ink);letter-spacing:-0.01em}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+    nav a{margin-left:22px;font-weight:600;color:var(--text);font-size:15px}
+
+    .cta{padding:10px 24px;border-radius:100px;background:var(--accent);color:white;font-weight:700;display:inline-flex;align-items:center;gap:10px;transition:transform 0.18s var(--ease-hover),box-shadow 0.18s var(--ease-hover)}
+    .cta:hover{transform:scale(1.03);box-shadow:0 12px 40px rgba(232,82,26,0.18)}
+
+    /* Mobile nav */
+    .nav-toggle{display:none;background:none;border:0}
+    .nav-links{display:flex;align-items:center}
+    .mobile-menu{display:none;position:fixed;inset:72px 18px auto 18px;background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,255,255,0.96));border-radius:14px;border:1px solid rgba(237,232,227,0.9);box-shadow:0 20px 50px rgba(26,26,26,0.12);z-index:60;padding:14px}
+    .mobile-menu .mobile-inner{display:flex;flex-direction:column;gap:12px}
+
+    /* HERO */
+    .hero{padding-top:32px;padding-bottom:32px}
+    .hero-grid{display:grid;grid-template-columns:55% 45%;gap:36px;align-items:center}
+
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:100px;background:#FEE9DF;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:0.12em;text-transform:none}
+
+    .h1{font-family:'Playfair Display',serif;font-size:clamp(42px,6vw,72px);line-height:1.1;margin:18px 0;color:var(--accent-ink)}
+    .h1 .em{font-style:italic;color:var(--accent)}
+
+    .lead{font-size:18px;color:var(--muted);max-width:520px}
+    .hero-ctas{display:flex;gap:14px;margin-top:20px}
+    .btn-ghost{background:transparent;border:1px solid var(--card-border);padding:10px 20px;border-radius:12px;font-weight:600}
+
+    /* Dashboard preview */
+    .preview{background:var(--card);border:1px solid var(--card-border);border-radius:24px;padding:18px;box-shadow:0 20px 50px rgba(61,53,48,0.06)}
+    .preview-head{display:flex;justify-content:space-between;align-items:center}
+    .preview-user{display:flex;align-items:center;gap:12px}
+    .avatar{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#F6A96F);display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .compat{font-weight:800;font-size:26px;color:var(--accent-ink)}
+    .flight{font-size:13px;color:var(--muted)}
+    .suggested{display:flex;gap:10px;margin-top:14px}
+    .s-ava{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:white}
+
+    /* Feature pills */
+    .pills{display:flex;gap:12px;margin-top:22px}
+    .pill{background:var(--card);border:1px solid var(--card-border);padding:12px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-width:200px;box-shadow:0 6px 18px rgba(61,53,48,0.04);opacity:0;transform:translateY(8px);transition:opacity 0.6s ease,transform 0.6s ease}
+    .pill svg{flex-shrink:0}
+
+    /* How it works */
+    .how{display:grid;grid-template-columns:1fr 420px;gap:36px;align-items:center}
+    .steps{display:flex;flex-direction:column;gap:18px}
+    .step{display:flex;gap:16px;align-items:flex-start;opacity:0;transform:translateX(-18px);transition:opacity 0.6s ease,transform 0.6s ease}
+    .step-num{width:48px;height:48px;border-radius:999px;background:linear-gradient(180deg,var(--accent),var(--accent-dark));color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+
+    .mockup{width:100%;height:300px;border-radius:20px;background:linear-gradient(180deg,#fff7f0,#fff9f6);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center}
+
+    /* Trust & Safety */
+    .trust{background:var(--accent-ink);color:white;padding:72px 0}
+    .trust .container{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .trust-cards{display:flex;gap:16px}
+    .tcard{background:#242424;border:1px solid var(--dark-border);border-radius:16px;padding:18px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.18)}
+    .tcard svg{margin-bottom:8px}
+
+    /* Features grid */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .fcard{background:var(--card);border:1px solid var(--card-border);padding:20px;border-radius:14px;transition:transform 0.3s ease,box-shadow 0.3s ease,border-color 0.3s ease}
+    .fcard:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 18px 40px rgba(232,82,26,0.06)}
+
+    /* Testimonials */
+    .testis{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .testi{background:var(--card);border:1px solid var(--card-border);padding:22px;border-radius:16px;position:relative}
+    .testi:nth-child(2){transform:translateY(-18px)}
+
+    /* Final CTA */
+    .final{background:var(--accent);color:white;padding:80px 0;text-align:center;border-radius:16px}
+    .final .btn{background:white;color:var(--accent);padding:14px 28px;border-radius:12px;font-weight:700}
+
+    /* Footer */
+    footer{padding:40px 0;border-top:1px solid rgba(0,0,0,0.04);color:var(--muted)}
+    .foot-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+    /* Visible state from intersection observer */
+    .visible{opacity:1;transform:none}
+
+    /* Responsive */
+    @media (max-width: 768px){
+      .hero-grid{grid-template-columns:1fr;}
+      .nav-links{display:none}
+      .nav-toggle{display:inline-flex}
+      .pills{flex-direction:column}
+      .how{grid-template-columns:1fr;}
+      .features{grid-template-columns:1fr}
+      .testis{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="compass" aria-hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="white" opacity="0.06"/>
+            <path d="M12 6.5l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="white"/>
+            <path d="M12 4a8 8 0 100 16 8 8 0 000-16z" stroke="rgba(255,255,255,0.12)"/>
+          </svg>
+        </div>
+        <div>
+          <h3>TravelMate</h3>
+          <p>Compagnon de voyage</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#features">Fonctionnalités</a>
+        <a href="#trust">Sécurité</a>
+        <a href="#testimonials">Témoignages</a>
+        <a href="#pricing">Tarifs</a>
+      </nav>
+
+      <!-- Mobile menu (hidden on desktop) -->
+      <div class="mobile-menu" aria-hidden="true">
+        <div class="mobile-inner container">
+          <a href="#features">Fonctionnalités</a>
+          <a href="#trust">Sécurité</a>
+          <a href="#testimonials">Témoignages</a>
+          <a href="#pricing">Tarifs</a>
+          <a href="#" class="cta" style="margin-top:12px;display:inline-block">Commencer</a>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="cta">Commencer</button>
+        <button class="nav-toggle" aria-label="Ouvrir le menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge">✦ Matching IA de voyage</div>
+          <h1 class="h1">Voyagez bien accompagné, avec une expérience <span class="em">chaleureuse</span></h1>
+          <p class="lead">Trouvez votre co‑voyageur idéal grâce à un matching explicable, planifiez ensemble et partez en toute sérénité. L'IA vous aide à créer des itinéraires sur‑mesure et des connexions durables.</p>
+          <div class="hero-ctas">
+            <button class="cta">Trouver mon binôme</button>
+            <button class="btn-ghost">Voir la démo</button>
+          </div>
+
+          <div class="pills" style="margin-top:28px">
+            <div class="pill" id="pill-1" data-io data-delay="0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="var(--accent)"/></svg>
+              <div>
+                <div style="font-weight:700">Profils vérifiés</div>
+                <div style="font-size:13px;color:var(--muted)">Vérification 3 niveaux</div>
+              </div>
+            </div>
+
+            <div class="pill" id="pill-2" data-io data-delay="100">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 2a10 10 0 100 20 10 10 0 000-20z" fill="var(--accent)"/></svg>
+              <div>
+                <div style="font-weight:700">Itinéraires IA</div>
+                <div style="font-size:13px;color:var(--muted)">Plans rapides et personnalisés</div>
+              </div>
+            </div>
+
+            <div class="pill" id="pill-3" data-io data-delay="200">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="var(--accent)"/></svg>
+              <div>
+                <div style="font-weight:700">SOS Sécurisé</div>
+                <div style="font-size:13px;color:var(--muted)">Bouton SOS et contacts d'urgence</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview card -->
+        <div>
+          <div class="preview" role="region" aria-label="Aperçu du dashboard">
+            <div class="preview-head">
+              <div class="preview-user">
+                <div class="avatar">SM</div>
+                <div>
+                  <div style="font-weight:700">Sofia Martinez</div>
+                  <div style="font-size:13px;color:var(--muted)">Paris • 26 ans</div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:12px;color:var(--muted)">Compatibilité</div>
+                <div class="compat">92%</div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;border-top:1px dashed var(--card-border);padding-top:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-weight:700">Paris → Marrakech</div>
+                  <div class="flight">Vol AF1073 • 14:35</div>
+                </div>
+                <div style="font-size:12px;color:var(--muted)">14 jours avant départ</div>
+              </div>
+
+              <div class="suggested">
+                <div class="s-ava" style="background:#FF8A65">SM</div>
+                <div class="s-ava" style="background:#4DB6AC">LP</div>
+                <div class="s-ava" style="background:#A1887F">YT</div>
+                <div style="margin-left:auto;font-size:13px;color:var(--muted);align-self:center">+12 profils</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="container how">
+      <div class="steps">
+        <div class="step" data-io>
+          <div class="step-num">01</div>
+          <div>
+            <div style="font-weight:800">Complétez votre Voyage DNA</div>
+            <div style="color:var(--muted)">Onboarding conversationnel pour définir votre rythme, budget et style.</div>
+          </div>
+        </div>
+
+        <div class="step" data-io>
+          <div class="step-num">02</div>
+          <div>
+            <div style="font-weight:800">Recevez vos meilleurs profils</div>
+            <div style="color:var(--muted)">Suggestions expliquées et compatibilités visibles avant le contact.</div>
+          </div>
+        </div>
+
+        <div class="step" data-io>
+          <div class="step-num">03</div>
+          <div>
+            <div style="font-weight:800">Planifiez et partez sereinement</div>
+            <div style="color:var(--muted)">Itinéraire IA, wallet commun et bouton SOS pour voyager en confiance.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mockup" aria-hidden>
+        <!-- Simple SVG mockup of a mobile dashboard -->
+        <svg width="320" height="240" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <rect x="6" y="6" width="308" height="228" rx="12" fill="#fff" stroke="#efe7e1"/>
+          <rect x="18" y="18" width="84" height="84" rx="10" fill="#FF8A65"/>
+          <rect x="110" y="22" width="180" height="18" rx="6" fill="#F6A96F"/>
+          <rect x="110" y="48" width="120" height="12" rx="6" fill="#F0E6DF"/>
+          <rect x="18" y="110" width="272" height="12" rx="6" fill="#F3EFEA"/>
+          <rect x="18" y="132" width="210" height="12" rx="6" fill="#F3EFEA"/>
+          <rect x="18" y="154" width="160" height="12" rx="6" fill="#F3EFEA"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- TRUST & SAFETY -->
+    <section id="trust" class="trust">
+      <div class="container">
+        <div>
+          <h2 style="font-family:'Playfair Display',serif;font-size:32px;margin:0 0 12px 0;color:white">Des voyages chaleureux, pas risqués.</h2>
+          <p style="color:rgba(255,255,255,0.85);max-width:520px">Passeport digital, profils vérifiés, trusted circles et alerte SOS intégrée — la confiance est au cœur de l'expérience TravelMate.</p>
+        </div>
+        <div class="trust-cards">
+          <div class="tcard">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 1L3 5v6c0 5 3.5 9.9 9 11 5.5-1.1 9-6 9-11V5l-9-4z" fill="#E8521A"/></svg>
+            <div style="font-weight:800;margin-top:8px">Vérification 3 niveaux</div>
+            <div style="color:rgba(255,255,255,0.75);margin-top:6px">Identité, documents et références croisées pour chaque membre.</div>
+          </div>
+
+          <div class="tcard">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z" fill="#E8521A"/></svg>
+            <div style="font-weight:800;margin-top:8px">Cercle de confiance</div>
+            <div style="color:rgba(255,255,255,0.75);margin-top:6px">Partagez vos contacts et recevez des avis de confiance pour chaque voyage.</div>
+          </div>
+
+          <div class="tcard">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6 2h12v4H6z" fill="#E8521A"/></svg>
+            <div style="font-weight:800;margin-top:8px">Passeport digital</div>
+            <div style="color:rgba(255,255,255,0.75);margin-top:6px">Documents, assurances et informations de voyage centralisés et partageables.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES GRID -->
+    <section id="features" class="container">
+      <h3 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:18px">Fonctionnalités</h3>
+      <div class="features">
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/rocket.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">Matching avancé</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Matching multi‑critères prenant en compte vos priorités et vos habitudes.</p>
+        </div>
+
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/map-2.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">Itinéraires IA</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Itinéraires optimisés selon vos envies en quelques secondes.</p>
+        </div>
+
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/phone.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">SOS & Support</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Alerte instantanée et support prioritaire pour les abonnés.</p>
+        </div>
+
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/globe.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">Guides locaux</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Recommandations locales validées par la communauté.</p>
+        </div>
+
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/credit-card.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">Wallet partagé</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Gérez les dépenses communes facilement.</p>
+        </div>
+
+        <div class="fcard">
+          <div style="display:flex;gap:12px;align-items:center">
+            <img src="https://cdn.jsdelivr.net/npm/tabler-icons@2.44.0/icons/award.svg" alt="" width="36" height="36">
+            <div style="font-weight:700">Badges & Récompenses</div>
+          </div>
+          <p style="color:var(--muted);margin-top:10px">Récompensez les membres fiables et actifs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" class="container" style="background:var(--bg-main)">
+      <h3 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:18px">Témoignages</h3>
+      <div class="testis">
+        <div class="testi">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#F6A96F);color:white;display:flex;align-items:center;justify-content:center;font-weight:700">S</div>
+            <div>
+              <div style="font-weight:700">Sarah, 28 ans</div>
+              <div style="color:var(--muted);font-size:13px">A voyagé en Islande</div>
+            </div>
+          </div>
+          <div style="color:var(--text)">"Grâce à TravelMate j'ai trouvé un compagnon de randonnée — expérience fluide et sécurisée."</div>
+        </div>
+
+        <div class="testi">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#4DB6AC,#00796B);color:white;display:flex;align-items:center;justify-content:center;font-weight:700">T</div>
+            <div>
+              <div style="font-weight:700">Thomas, 33 ans</div>
+              <div style="color:var(--muted);font-size:13px">A voyagé en Patagonie</div>
+            </div>
+          </div>
+          <div style="color:var(--text)">"Matching précis et support réactif. On a planifié un roadtrip parfait."</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final">
+      <div class="container">
+        <h2 style="font-family:'Playfair Display',serif;font-size:32px;margin-bottom:14px">Votre prochain voyage commence ici.</h2>
+        <p style="color:rgba(255,255,255,0.95);max-width:720px;margin-inline:auto;margin-bottom:20px">Rejoignez TravelMate pour transformer vos idées en voyages mémorables avec confiance.</p>
+        <button class="btn">Commencer gratuitement</button>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container foot-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div class="compass" style="width:44px;height:44px;border-radius:12px"></div>
+            <div>
+              <div style="font-weight:800">TravelMate</div>
+              <div style="font-size:13px;color:var(--muted)">Rencontrez, planifiez, partez.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:700;margin-bottom:8px">Produit</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <a href="#features">Fonctionnalités</a>
+            <a href="#how">Comment ça marche</a>
+            <a href="#pricing">Tarifs</a>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:700;margin-bottom:8px">Légal</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <a href="#">CGU</a>
+            <a href="#">Politique de confidentialité</a>
+            <a href="#">Contact</a>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:18px;color:var(--muted);font-size:13px">© 2026 TravelMate. Tous droits réservés.</div>
+    </footer>
+  </main>
+
+  <script>
+    // Intersection Observer for reveal animations
+    (function(){
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){
+            // apply optional stagger delay
+            const delay = parseInt(entry.target.dataset.delay || '0', 10);
+            entry.target.style.transitionDelay = (delay/1000) + 's';
+            entry.target.classList.add('visible');
+            if(entry.target.dataset && entry.target.dataset.once!=='false') io.unobserve(entry.target);
+          }
+        });
+      },{threshold:0.12});
+
+      // Observe elements marked for IO
+      document.querySelectorAll('[data-io]').forEach(el=>io.observe(el));
+
+      // Mobile nav toggle: show/hide mobile menu
+      const navToggle = document.querySelector('.nav-toggle');
+      const mobileMenu = document.querySelector('.mobile-menu');
+      const navLinks = document.querySelector('.nav-links');
+      if(navToggle) navToggle.addEventListener('click', ()=>{
+        const open = mobileMenu && mobileMenu.style.display === 'block';
+        if(mobileMenu){
+          mobileMenu.style.display = open ? 'none' : 'block';
+          mobileMenu.setAttribute('aria-hidden', open ? 'true' : 'false');
+        }
+        // also toggle desktop links for small devices
+        if(window.innerWidth <= 768 && navLinks){
+          navLinks.style.display = open ? 'none' : 'flex';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
